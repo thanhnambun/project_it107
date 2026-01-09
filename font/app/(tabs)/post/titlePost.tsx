@@ -23,6 +23,7 @@ export default function TitlePost() {
   const [privacyMode, setPrivacyMode] = useState<PrivacyMode>("PUBLIC");
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [post, setPost] = useState<Post | null>(null);
 
   React.useEffect(() => {
@@ -62,7 +63,7 @@ export default function TitlePost() {
       } else {
         // Create new post
         if (!imageUri) {
-          Alert.alert("Lỗi", "Vui lòng chọn hình ảnh");
+          setError("Vui lòng chọn hình ảnh");
           return;
         }
 
@@ -94,7 +95,7 @@ export default function TitlePost() {
       }
     } catch (e: any) {
       console.error('Error creating/updating post:', e);
-      Alert.alert("Lỗi", e.message || "Có lỗi xảy ra khi đăng bài viết");
+      setError(e.message || "Có lỗi xảy ra khi đăng bài viết");
     } finally {
       setSubmitting(false);
     }
@@ -135,6 +136,13 @@ export default function TitlePost() {
         </Text>
         <View style={{ width: 24 }} />
       </View>
+
+      {/* Global Error Display */}
+      {error ? (
+        <View style={{ backgroundColor: '#ffebee', padding: 10, marginBottom: 10 }}>
+            <Text style={{ color: '#d32f2f', textAlign: 'center' }}>{error}</Text>
+        </View>
+      ) : null}
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Image + Caption */}

@@ -11,25 +11,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { searchUsers, User } from '@/services/user';
 
-const reelsData = [
-  { id: '1', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '3.9 triệu' },
-  { id: '2', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '2.1 triệu' },
-  { id: '3', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '43.8K' },
-  { id: '4', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '190K' },
-  { id: '5', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '2.3 triệu' },
-  { id: '6', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '64.2K' },
-  { id: '7', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '996K' },
-  { id: '8', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '526K' },
-  { id: '9', thumbnail: 'https://photo.znews.vn/w660/Uploaded/mdf_eioxrd/2021_07_06/2.jpg', views: '9.611' },
-];
-
-const numColumns = 3;
-const screenWidth = Dimensions.get('window').width;
-const itemSize = screenWidth / numColumns;
-
-const TABS = ['Tài khoản', 'Reels', 'Âm thanh', 'Thẻ'];
+const TABS = ['Tài khoản'];
 
 export default function SearchAccountScreen() {
   const [selectedTab, setSelectedTab] = useState('Tài khoản');
@@ -102,7 +87,7 @@ export default function SearchAccountScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/* Thanh tìm kiếm */}
       <View style={styles.searchContainer}>
         <TextInput
@@ -180,24 +165,7 @@ export default function SearchAccountScreen() {
         </>
       )}
 
-      {selectedTab === 'Reels' && (
-        <FlatList
-            data={reelsData}
-            keyExtractor={(item) => item.id}
-            numColumns={numColumns}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-                <View style={styles.reelItemContainer}>
-                <Image source={{ uri: item.thumbnail }} style={styles.reelThumbnail} />
-                <View style={styles.reelOverlay}>
-                    <Text style={styles.reelViewsText}>👁 {item.views}</Text>
-                </View>
-                </View>
-            )}
-        />
-      )}
-
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -205,7 +173,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingTop: 30,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -273,27 +240,37 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 13,
     color: '#888',
-  },reelItemContainer: {
-    position: 'relative',
-    width: itemSize,
-    height: itemSize * 1.3,
   },
-  reelThumbnail: {
-    width: '100%',
-    height: '100%',
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 50,
   },
-  reelOverlay: {
-    position: 'absolute',
-    bottom: 6,
-    left: 6,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+  loadingText: {
+    marginTop: 10,
+    color: '#888',
   },
-  reelViewsText: {
-    color: '#fff',
-    fontSize: 12,
+  resultsHeader: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    color: '#888',
+    fontSize: 13,
+  },
+  emptyText: {
+    fontWeight: '600',
+    fontSize: 16,
+    marginTop: 20,
+  },
+  emptySubtext: {
+    color: '#888',
+    marginTop: 8,
+    textAlign: 'center',
+    paddingHorizontal: 40,
+  },
+  placeholderText: {
+    color: '#888',
+    fontSize: 14,
   },
 });
 

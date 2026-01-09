@@ -34,6 +34,7 @@ public class PostServiceImpl implements PostService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
     private final FriendshipRepository friendshipRepository;
+    private final com.example.project.service.NotificationService notificationService;
 
     @Override
     public PostResponse createPost(CreatePostRequest request, int userId) {
@@ -73,8 +74,9 @@ public class PostServiceImpl implements PostService {
         User currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng"));
 
-        List<Post> posts = postRepository.findFeedPosts(currentUser);
+        List<Post> posts = postRepository.findFriendAndOwnPosts(currentUser);
         return posts.stream()
+                .filter(post -> canViewPost(post, currentUser))
                 .map(post -> convertToPostResponse(post, currentUser))
                 .collect(Collectors.toList());
     }
@@ -88,12 +90,12 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng hiện tại"));
 
         List<Post> posts = postRepository.findByUserAndIsDeletedFalseOrderByCreatedAtDesc(targetUser);
-        
+
         // Filter posts based on privacy - user can always see their own posts
         List<Post> visiblePosts = posts.stream()
                 .filter(post -> canViewPost(post, currentUser))
                 .collect(Collectors.toList());
-        
+
         return visiblePosts.stream()
                 .map(post -> convertToPostResponse(post, currentUser))
                 .collect(Collectors.toList());
@@ -146,14 +148,15 @@ public class PostServiceImpl implements PostService {
             throw new IllegalStateException("Bạn không có quyền reaction bài viết này");
         }
 
+        PostReaction savedReaction;
         // Check if reaction already exists
         java.util.Optional<PostReaction> existingReaction = postReactionRepository.findByPostAndUser(post, user);
-        
+
         if (existingReaction.isPresent()) {
             PostReaction reaction = existingReaction.get();
             // Update reaction type
             reaction.setReactionType(request.getReactionType());
-            return postReactionRepository.save(reaction);
+            savedReaction = postReactionRepository.save(reaction);
         } else {
             // Create new reaction
             PostReaction reaction = PostReaction.builder()
@@ -161,8 +164,20 @@ public class PostServiceImpl implements PostService {
                     .user(user)
                     .reactionType(request.getReactionType())
                     .build();
-            return postReactionRepository.save(reaction);
+            savedReaction = postReactionRepository.save(reaction);
         }
+
+        // Tạo thông báo nếu người like không phải là chủ bài viết
+        if (post.getUser().getId() != userId) {
+            notificationService.createNotification(
+                    post.getUser().getId(),
+                    userId,
+                    Notification.NotificationType.POST_LIKE,
+                    user.getFullName() + " đã bày tỏ cảm xúc về bài viết của bạn.",
+                    post.getId());
+        }
+
+        return savedReaction;
     }
 
     @Override
@@ -207,6 +222,30 @@ public class PostServiceImpl implements PostService {
                 .build();
 
         comment = commentRepository.save(comment);
+
+        // Tạo thông báo
+        if (parentComment != null) {
+            // Nếu là reply, thông báo cho người bình luận cha
+            if (parentComment.getUser().getId() != userId) {
+                notificationService.createNotification(
+                        parentComment.getUser().getId(),
+                        userId,
+                        Notification.NotificationType.COMMENT_REPLY,
+                        user.getFullName() + " đã trả lời bình luận của bạn.",
+                        post.getId());
+            }
+        } else {
+            // Nếu là comment gốc, thông báo cho chủ bài viết
+            if (post.getUser().getId() != userId) {
+                notificationService.createNotification(
+                        post.getUser().getId(),
+                        userId,
+                        Notification.NotificationType.POST_COMMENT,
+                        user.getFullName() + " đã bình luận về bài viết của bạn.",
+                        post.getId());
+            }
+        }
+
         return convertToCommentResponse(comment);
     }
 
@@ -215,8 +254,9 @@ public class PostServiceImpl implements PostService {
         Post post = postRepository.findByIdAndIsDeletedFalse(postId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy bài viết"));
 
-        List<Comment> topLevelComments = commentRepository.findByPostAndIsDeletedFalseAndParentCommentIsNullOrderByCreatedAtDesc(post);
-        
+        List<Comment> topLevelComments = commentRepository
+                .findByPostAndIsDeletedFalseAndParentCommentIsNullOrderByCreatedAtDesc(post);
+
         return topLevelComments.stream()
                 .map(this::convertToCommentResponseWithReplies)
                 .collect(Collectors.toList());
@@ -239,7 +279,7 @@ public class PostServiceImpl implements PostService {
 
     private boolean canViewPost(Post post, User currentUser) {
         // User can always view their own posts
-        if (post.getUser().getId()==(currentUser.getId())) {
+        if (post.getUser().getId() == (currentUser.getId())) {
             return true;
         }
 
@@ -258,7 +298,7 @@ public class PostServiceImpl implements PostService {
     }
 
     private boolean areFriends(User user1, User user2) {
-        if (user1.getId()==(user2.getId())) {
+        if (user1.getId() == (user2.getId())) {
             return true;
         }
         return friendshipRepository.findAcceptedBetween(user1, user2).isPresent();
@@ -334,7 +374,7 @@ public class PostServiceImpl implements PostService {
 
     private CommentResponse convertToCommentResponseWithReplies(Comment comment) {
         CommentResponse response = convertToCommentResponse(comment);
-        
+
         // Get replies
         List<Comment> replies = commentRepository.findByParentCommentAndIsDeletedFalseOrderByCreatedAtAsc(comment);
         List<CommentResponse> replyResponses = replies.stream()
@@ -345,4 +385,3 @@ public class PostServiceImpl implements PostService {
         return response;
     }
 }
-

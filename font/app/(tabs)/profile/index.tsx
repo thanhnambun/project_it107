@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import React, { useEffect, useState, useCallback } from 'react';
 import { ActivityIndicator, Alert, Dimensions, Image, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getProfile, User } from '@/services/user';
 import { getFollowers, getFollowing } from '@/services/friendship';
 import { getPostsByUserId, Post } from '@/services/post';
@@ -134,20 +135,29 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      {/* Header */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 20 }}>
-        <Text style={{ fontWeight: 'bold', fontSize: 18 }}>{user.username}</Text>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top']}>
+      {/* Header Bar */}
+      <View style={{ 
+        flexDirection: 'row', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        paddingHorizontal: 16, 
+        paddingVertical: 10,
+        borderBottomWidth: 0.5,
+        borderBottomColor: '#efefef'
+      }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold' }}>{user.username}</Text>
         <TouchableOpacity onPress={() => setMenuVisible(true)}>
-          <Ionicons name="menu-outline" size={28} />
+          <Ionicons name="menu-outline" size={28} color="#000" />
         </TouchableOpacity>
       </View>
-    <ScrollView 
-      style={{ flex: 1, backgroundColor: '#fff' }}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    >
+
+      <ScrollView 
+        style={{ flex: 1, backgroundColor: '#fff' }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
       {/* Header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20 }}>
         <Image
@@ -174,7 +184,7 @@ export default function ProfileScreen() {
 
       {/* User Info */}
       <View style={{ paddingHorizontal: 20 }}>
-        <Text style={{ fontWeight: 'bold' }}>{user.fullName || user.username}</Text>
+        <Text style={{ fontWeight: 'bold' }}>{user.fullName}</Text>
         {user.bio && <Text>{user.bio}</Text>}
         {user.website && <Text style={{ color: '#3797EF' }}>{user.website}</Text>}
 
@@ -193,23 +203,11 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Highlights */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 20, paddingLeft: 20 }}>
-        {highlights.map((item) => (
-          <View key={item.id} style={{ alignItems: 'center', marginRight: 15 }}>
-            <Image
-              source={{ uri: item.uri }}
-              style={{ width: 60, height: 60, borderRadius: 30, borderWidth: 1, borderColor: '#ddd' }}
-            />
-            <Text style={{ fontSize: 12, marginTop: 4 }}>{item.title}</Text>
-          </View>
-        ))}
-      </ScrollView>
-
-      {/* Tabs */}
+      {/* Tabs - Only show active tab for now */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: 0.5, borderColor: '#ddd', paddingVertical: 10 }}>
-        <Ionicons name="grid-outline" size={28} />
-        <Ionicons name="person-outline" size={28} />
+        <TouchableOpacity style={{ borderBottomWidth: 1, borderColor: '#000', paddingBottom: 5 }}>
+          <Ionicons name="grid" size={26} color="#000" />
+        </TouchableOpacity>
       </View>
 
       {/* Grid Posts */}
@@ -218,23 +216,30 @@ export default function ProfileScreen() {
           <ActivityIndicator size="small" />
         </View>
       ) : posts.length > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 1 }}>
           {posts.map((item) => {
             const firstMedia = item.mediaItems && item.mediaItems.length > 0 ? item.mediaItems[0] : null;
             return (
               <TouchableOpacity
                 key={item.id}
-                style={{ width: imageSize, height: imageSize }}
+                style={{ width: imageSize - 1, height: imageSize - 1, margin: 0.5 }}
                 onPress={() => router.push({ pathname: '/post/postDetail', params: { postId: item.id.toString() } })}
               >
                 {firstMedia ? (
-                  <Image
-                    source={{ uri: firstMedia.mediaUrl }}
-                    style={{ width: imageSize, height: imageSize }}
-                    resizeMode="cover"
-                  />
+                  <View>
+                    <Image
+                      source={{ uri: firstMedia.mediaUrl }}
+                      style={{ width: imageSize - 1, height: imageSize - 1 }}
+                      resizeMode="cover"
+                    />
+                    {firstMedia.mediaType === 'VIDEO' && (
+                      <View style={{ position: 'absolute', top: 5, right: 5 }}>
+                        <Ionicons name="play" size={16} color="white" />
+                      </View>
+                    )}
+                  </View>
                 ) : (
-                  <View style={{ width: imageSize, height: imageSize, backgroundColor: '#f0f0f0', justifyContent: 'center', alignItems: 'center' }}>
+                  <View style={{ width: imageSize - 1, height: imageSize - 1, backgroundColor: '#f0f0f0', justifyContent: 'center', alignItems: 'center' }}>
                     <Ionicons name="image-outline" size={30} color="#ccc" />
                   </View>
                 )}
@@ -250,6 +255,6 @@ export default function ProfileScreen() {
       )}
     </ScrollView>
     <ProfileMenu visible={menuVisible} onClose={() => setMenuVisible(false)} />
-    </View>
+    </SafeAreaView>
   );
 }

@@ -4,8 +4,10 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { deletePost, getPostById, Post, ReactionType, reactToPost, removeReaction } from "@/services/post";
 import { getProfile, User } from "@/services/user";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function PostDetail() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { postId } = useLocalSearchParams<{ postId: string }>();
   const [post, setPost] = useState<Post | null>(null);
@@ -141,10 +143,11 @@ export default function PostDetail() {
   const hasReaction = !!post.currentUserReaction;
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <ScrollView style={styles.container}>
+        {/* Header */}
+        <View style={[styles.header, { paddingTop: insets.top || 10 }]}>
+          <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color="#000" />
         </TouchableOpacity>
         <View style={styles.userInfo}>
@@ -253,7 +256,8 @@ export default function PostDetail() {
           </View>
         </TouchableOpacity>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 

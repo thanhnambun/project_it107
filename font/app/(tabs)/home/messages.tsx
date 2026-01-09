@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ConversationResponse,
   getConversations,
@@ -74,6 +75,7 @@ function buildPreview(conversation: ConversationResponse) {
 }
 
 export default function Messages() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [conversations, setConversations] = useState<ConversationResponse[]>([]);
   const [searchText, setSearchText] = useState('');
@@ -174,7 +176,7 @@ export default function Messages() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top || 10 }]}>
       <View style={styles.header}>
         <Text style={styles.title}>Tin nhắn</Text>
       </View>
@@ -222,7 +224,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
     paddingHorizontal: 12,
-    paddingTop: 12,
   },
   header: {
     marginBottom: 12,

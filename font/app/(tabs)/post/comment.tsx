@@ -14,8 +14,10 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { getCommentsByPostId, createComment, Comment } from "@/services/post";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CommentScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { postId } = useLocalSearchParams<{ postId: string }>();
   const [comment, setComment] = useState("");
@@ -112,7 +114,7 @@ export default function CommentScreen() {
       keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top || 12 }]}>
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color="#000" />
         </TouchableOpacity>

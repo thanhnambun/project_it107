@@ -24,71 +24,83 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MessageController {
 
-    private final MessageService messageService;
+        private final MessageService messageService;
 
-    @PostMapping
-    public ResponseEntity<APIResponse<MessageResponse>> sendMessage(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody SendMessageRequest request
-    ) {
-        MessageResponse message = messageService.sendMessage(request, currentUser.getId());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new APIResponse<>("Gửi tin nhắn thành công", message, true, 201));
-    }
+        @PostMapping
+        public ResponseEntity<APIResponse<MessageResponse>> sendMessage(
+                        @AuthenticationPrincipal User currentUser,
+                        @RequestBody SendMessageRequest request) {
+                MessageResponse message = messageService.sendMessage(request, currentUser.getId());
+                return ResponseEntity.status(HttpStatus.CREATED)
+                                .body(new APIResponse<>("Gửi tin nhắn thành công", message, true, 201));
+        }
 
-    @GetMapping("/threads")
-    public ResponseEntity<APIResponse<List<ConversationResponse>>> getConversations(
-            @AuthenticationPrincipal User currentUser
-    ) {
-        List<ConversationResponse> conversations = messageService.getConversations(currentUser.getId());
-        return ResponseEntity.ok(
-                new APIResponse<>("Lấy danh sách hội thoại thành công", conversations, true, 200)
-        );
-    }
+        @GetMapping("/threads")
+        public ResponseEntity<APIResponse<List<ConversationResponse>>> getConversations(
+                        @AuthenticationPrincipal User currentUser) {
+                List<ConversationResponse> conversations = messageService.getConversations(currentUser.getId());
+                return ResponseEntity.ok(
+                                new APIResponse<>("Lấy danh sách hội thoại thành công", conversations, true, 200));
+        }
 
-    @GetMapping("/threads/{partnerId}")
-    public ResponseEntity<APIResponse<List<MessageResponse>>> getConversationMessages(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable int partnerId
-    ) {
-        List<MessageResponse> messages = messageService.getConversationMessages(currentUser.getId(), partnerId);
-        return ResponseEntity.ok(
-                new APIResponse<>("Lấy tin nhắn thành công", messages, true, 200)
-        );
-    }
+        @GetMapping("/threads/{partnerId}")
+        public ResponseEntity<APIResponse<List<MessageResponse>>> getConversationMessages(
+                        @AuthenticationPrincipal User currentUser,
+                        @PathVariable int partnerId) {
+                List<MessageResponse> messages = messageService.getConversationMessages(currentUser.getId(), partnerId);
+                return ResponseEntity.ok(
+                                new APIResponse<>("Lấy tin nhắn thành công", messages, true, 200));
+        }
 
-    @PostMapping("/{messageId}/reactions")
-    public ResponseEntity<APIResponse<MessageResponse>> reactToMessage(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable int messageId,
-            @RequestBody MessageReactionRequest request
-    ) {
-        MessageResponse updatedMessage = messageService.reactToMessage(messageId, currentUser.getId(), request);
-        return ResponseEntity.ok(
-                new APIResponse<>("Reaction tin nhắn thành công", updatedMessage, true, 200)
-        );
-    }
+        @PostMapping("/{messageId}/reactions")
+        public ResponseEntity<APIResponse<MessageResponse>> reactToMessage(
+                        @AuthenticationPrincipal User currentUser,
+                        @PathVariable int messageId,
+                        @RequestBody MessageReactionRequest request) {
+                MessageResponse updatedMessage = messageService.reactToMessage(messageId, currentUser.getId(), request);
+                return ResponseEntity.ok(
+                                new APIResponse<>("Reaction tin nhắn thành công", updatedMessage, true, 200));
+        }
 
-    @DeleteMapping("/{messageId}/reactions")
-    public ResponseEntity<APIResponse<Void>> removeReaction(
-            @AuthenticationPrincipal User currentUser,
-            @PathVariable int messageId
-    ) {
-        messageService.removeReaction(messageId, currentUser.getId());
-        return ResponseEntity.ok(
-                new APIResponse<>("Đã xóa reaction", null, true, 200)
-        );
-    }
+        @DeleteMapping("/{messageId}/reactions")
+        public ResponseEntity<APIResponse<Void>> removeReaction(
+                        @AuthenticationPrincipal User currentUser,
+                        @PathVariable int messageId) {
+                messageService.removeReaction(messageId, currentUser.getId());
+                return ResponseEntity.ok(
+                                new APIResponse<>("Đã xóa reaction", null, true, 200));
+        }
 
-    @PostMapping(value = "/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<APIResponse<MessageMediaUploadResponse>> uploadMedia(
-            @AuthenticationPrincipal User currentUser,
-            @RequestPart("file") MultipartFile file
-    ) throws IOException {
-        MessageMediaUploadResponse response = messageService.uploadMedia(file, currentUser.getId());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new APIResponse<>("Upload media thành công", response, true, 201));
-    }
+        @PostMapping(value = "/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ResponseEntity<APIResponse<MessageMediaUploadResponse>> uploadMedia(
+                        @AuthenticationPrincipal User currentUser,
+                        @RequestPart(value = "file", required = false) MultipartFile file) {
+                if (currentUser == null) {
+                        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                                        .body(new APIResponse<>("Bạn cần đăng nhập để thực hiện thao tác này", null,
+                                                        false, 401));
+                }
+
+                if (file == null || file.isEmpty()) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                        .body(new APIResponse<>("File không hợp lệ hoặc bị thiếu", null, false, 400));
+                }
+
+                try {
+                        MessageMediaUploadResponse response = messageService.uploadMedia(file, currentUser.getId());
+                        return ResponseEntity.status(HttpStatus.CREATED)
+                                        .body(new APIResponse<>("Upload media thành công", response, true, 201));
+                } catch (IllegalArgumentException e) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                        .body(new APIResponse<>("Lỗi: " + e.getMessage(), null, false, 400));
+                } catch (IOException e) {
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                        .body(new APIResponse<>("Lỗi hệ thống khi upload file: " + e.getMessage(), null,
+                                                        false, 500));
+                } catch (Exception e) {
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                        .body(new APIResponse<>("Lỗi không xác định: " + e.getMessage(), null, false,
+                                                        500));
+                }
+        }
 }
-
-

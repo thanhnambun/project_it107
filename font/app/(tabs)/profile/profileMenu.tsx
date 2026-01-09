@@ -58,13 +58,15 @@ export default function ProfileMenu({ visible, onClose }: ProfileMenuProps) {
           </View>
 
           <View style={styles.menu}>
-            {[
-              { icon: 'time-outline', label: 'Archive' },
-              { icon: 'analytics-outline', label: 'Your Activity' },
-              { icon: 'qr-code-outline', label: 'Nametag' },
-              { icon: 'bookmark-outline', label: 'Saved' }
-            ].map((item, index) => (
-              <TouchableOpacity key={index} style={styles.menuItem} >
+            {(
+              [
+                { icon: 'time-outline', label: 'Archive' },
+                { icon: 'analytics-outline', label: 'Your Activity' },
+                { icon: 'qr-code-outline', label: 'Nametag' },
+                { icon: 'bookmark-outline', label: 'Saved' },
+              ] as const
+            ).map((item, index) => (
+              <TouchableOpacity key={index} style={styles.menuItem}>
                 <Ionicons name={item.icon} size={22} color="#000" />
                 <Text style={styles.menuText}>{item.label}</Text>
               </TouchableOpacity>
@@ -91,7 +93,7 @@ export default function ProfileMenu({ visible, onClose }: ProfileMenuProps) {
               <Text style={styles.menuText}>Open Facebook</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.menuItem} onPress={handleLogout} disabled={loggingOut}>
-              <Feather name="log-in" size={24} color={loggingOut ? '#999' : '#000'} />
+              <Feather name="log-out" size={24} color={loggingOut ? '#999' : '#000'} />
               <Text style={styles.menuText}>{loggingOut ? 'Đang đăng xuất...' : 'Logout'}</Text>
               {loggingOut ? <ActivityIndicator size="small" color="#000" style={styles.loadingIndicator} /> : null}
             </TouchableOpacity>

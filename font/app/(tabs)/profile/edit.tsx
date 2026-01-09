@@ -9,6 +9,7 @@ export default function EditProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [error, setError] = useState('');
   const [profile, setProfile] = useState({
     fullName: '',
     username: '',
@@ -41,7 +42,7 @@ export default function EditProfileScreen() {
       }
     } catch (e: any) {
       console.error('Error loading profile:', e);
-      Alert.alert('Lỗi', e?.message || 'Không thể tải thông tin cá nhân');
+      setError(e?.message || 'Không thể tải thông tin cá nhân');
     } finally {
       setLoading(false);
     }
@@ -97,12 +98,48 @@ export default function EditProfileScreen() {
       }
     } catch (error: any) {
       console.error('Error picking image:', error);
-      Alert.alert('Lỗi', 'Không thể chọn ảnh. Vui lòng thử lại.');
+      setError('Không thể chọn ảnh. Vui lòng thử lại.');
       setUploadingAvatar(false);
     }
   };
 
+  const validateEmail = (email: string) => {
+    return String(email)
+      .toLowerCase()
+      .match(
+        /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+      );
+  };
+
+  const validatePhone = (phone: string) => {
+    // Regex cho số điện thoại Việt Nam (10 số, bắt đầu bằng 0)
+    return String(phone).match(/^(0|84)(3|5|7|8|9)([0-9]{8})$/);
+  };
+
   const handleSave = async () => {
+    setError('');
+    
+    // Validation
+    if (!profile.username.trim()) {
+      setError('Tên đăng nhập không được để trống');
+      return;
+    }
+
+    if (profile.username.length < 3) {
+      setError('Tên đăng nhập phải có ít nhất 3 ký tự');
+      return;
+    }
+
+    if (profile.email && !validateEmail(profile.email)) {
+      setError('Định dạng email không hợp lệ');
+      return;
+    }
+
+    if (profile.phoneNumber && !validatePhone(profile.phoneNumber)) {
+      setError('Số điện thoại không hợp lệ (Phải là số Việt Nam, 10 chữ số)');
+      return;
+    }
+
     try {
       setSaving(true);
       await updateProfile({
@@ -119,7 +156,7 @@ export default function EditProfileScreen() {
       ]);
     } catch (e: any) {
       console.error('Error updating profile:', e);
-      Alert.alert('Lỗi', e?.message || 'Không thể cập nhật thông tin');
+      setError(e?.message || 'Không thể cập nhật thông tin');
     } finally {
       setSaving(false);
     }
@@ -150,6 +187,13 @@ export default function EditProfileScreen() {
             )}
         </TouchableOpacity>
       </View>
+
+      {/* Global Error Display */}
+      {error ? (
+        <View style={{ backgroundColor: '#ffebee', padding: 10, marginHorizontal: 20, marginBottom: 10, borderRadius: 5 }}>
+            <Text style={{ color: '#d32f2f', textAlign: 'center' }}>{error}</Text>
+        </View>
+      ) : null}
 
       {/* Avatar */}
       <View style={{ alignItems: 'center', marginTop: 10 }}>
@@ -223,7 +267,7 @@ export default function EditProfileScreen() {
                 paddingVertical: 2,
                 fontSize: 16,
               }}
-              keyboardType={item.keyboardType}
+              keyboardType={item.keyboardType as any}
               autoCapitalize="none"
               placeholder={item.label}
             />

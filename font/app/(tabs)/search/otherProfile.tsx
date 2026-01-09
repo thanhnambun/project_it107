@@ -19,7 +19,10 @@ import {
   getIncomingRequests,
   getOutgoingRequests,
   sendFriendRequest,
+  getFollowersByUserId,
+  getFollowingByUserId,
 } from '@/services/friendship';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getPostsByUserId, Post } from '@/services/post';
 import { getProfile, getUserById, User } from '@/services/user';
 
@@ -35,6 +38,7 @@ export default function OtherProfile() {
   const params = useLocalSearchParams();
   const userId = params.userId ? parseInt(params.userId as string) : null;
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   
   const [selectedTab, setSelectedTab] = useState('posts');
   const [user, setUser] = useState<User | null>(null);
@@ -43,6 +47,8 @@ export default function OtherProfile() {
   const [friendshipStatus, setFriendshipStatus] = useState<FriendshipStatus>('none');
   const [sendingRequest, setSendingRequest] = useState(false);
   const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [followers, setFollowers] = useState<User[]>([]);
+  const [following, setFollowing] = useState<User[]>([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [postsError, setPostsError] = useState<string | null>(null);
   const postCount = userPosts.length;
@@ -72,6 +78,7 @@ export default function OtherProfile() {
       loadUserProfile();
       loadCurrentUser();
       loadUserPosts();
+      loadFollowData();
     }
   }, [userId, loadUserPosts]);
 
@@ -106,6 +113,24 @@ export default function OtherProfile() {
       }
     } catch (error) {
       console.error('Error loading current user:', error);
+    }
+  };
+
+  const loadFollowData = async () => {
+    if (!userId) return;
+    try {
+      const [followersRes, followingRes] = await Promise.all([
+        getFollowersByUserId(userId),
+        getFollowingByUserId(userId)
+      ]);
+      if (followersRes.success && followersRes.data) {
+        setFollowers(followersRes.data);
+      }
+      if (followingRes.success && followingRes.data) {
+        setFollowing(followingRes.data);
+      }
+    } catch (error) {
+      console.error('Error loading follow data:', error);
     }
   };
 
@@ -257,7 +282,7 @@ export default function OtherProfile() {
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top || 10 }]}>
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="chevron-back-outline" size={24} color="black" />
         </TouchableOpacity>
@@ -279,11 +304,11 @@ export default function OtherProfile() {
             <Text style={styles.statLabel}>bài viết</Text>
           </View>
           <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statNumber}>{followers.length}</Text>
             <Text style={styles.statLabel}>người theo dõi</Text>
           </View>
           <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statNumber}>{following.length}</Text>
             <Text style={styles.statLabel}>đang theo dõi</Text>
           </View>
         </View>
@@ -294,20 +319,6 @@ export default function OtherProfile() {
         {user.fullName && <Text style={styles.name}>{user.fullName}</Text>}
         {user.bio && <Text style={styles.bioText}>{user.bio}</Text>}
         {user.website && <Text style={styles.link}>🔗 {user.website}</Text>}
-        <View style={styles.infoList}>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Email:</Text>
-            <Text style={styles.infoValue}>{user.email || 'Chưa cập nhật'}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Số điện thoại:</Text>
-            <Text style={styles.infoValue}>{user.phoneNumber || 'Chưa cập nhật'}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Tên đầy đủ:</Text>
-            <Text style={styles.infoValue}>{user.fullName || 'Chưa cập nhật'}</Text>
-          </View>
-        </View>
       </View>
 
       {/* Action Buttons */}
@@ -426,7 +437,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    paddingTop: 40,
     paddingBottom: 8,
   },
   username: {

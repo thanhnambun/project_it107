@@ -18,25 +18,28 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const onSubmit = async () => {
     if (!username || !password) {
-      Alert.alert('Thiếu thông tin', 'Vui lòng nhập đầy đủ thông tin');
+      setError('Vui lòng nhập đầy đủ thông tin');
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      Alert.alert('Email không hợp lệ', 'Vui lòng nhập đúng định dạng email');
+      setError('Vui lòng nhập đúng định dạng email');
       return;
     }
+    setError('');
     setSubmitting(true);
     try {
       const res = await registerApi({ username, password, email, fullName });
+      // Success might still use Alert for now as it's a transition, or redirect
       Alert.alert('Thành công', res.message || 'Đăng ký tài khoản thành công', [
         { text: 'OK', onPress: () => router.replace('/auth/login') }
       ]);
     } catch (e: any) {
-      Alert.alert('Lỗi', e?.message || 'Đăng ký thất bại');
+      setError(e?.message || 'Đăng ký thất bại');
     } finally {
       setSubmitting(false);
     }
@@ -84,8 +87,14 @@ export default function RegisterScreen() {
         placeholderTextColor="#999"
         secureTextEntry
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(text) => {
+          setPassword(text);
+          setError('');
+        }}
       />
+
+      {/* Hiển thị lỗi */}
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       {/* Quên mật khẩu */}
       <TouchableOpacity style={styles.forgotContainer}>
@@ -208,5 +217,11 @@ const styles = StyleSheet.create({
     bottom: 20,
     color: '#999',
     fontSize: 12,
+  },
+  errorText: {
+    color: 'red',
+    marginBottom: 10,
+    textAlign: 'center',
+    paddingHorizontal: 10,
   },
 });

@@ -1,4 +1,4 @@
-// app/notifications/_layout.js
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -9,7 +9,7 @@ export default function Layout() {
   const current = segments[segments.length - 1] ;
 
   return (
-    <View style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top']}>
       {/* thanh tab dùng chung */}
       <View style={styles.tabBar}>
         <TouchableOpacity
@@ -45,7 +45,7 @@ export default function Layout() {
 
       {/* stack để hiển thị nội dung từng màn hình */}
       <Stack screenOptions={{ headerShown: false }} />
-    </View>
+    </SafeAreaView>
   );
 }
 

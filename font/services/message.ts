@@ -103,6 +103,11 @@ export async function uploadMessageMedia(
     type: params.type,
   } as any);
 
+  if ((formData as any)._parts) {
+    console.log('[API] FormData _parts:', (formData as any)._parts);
+  } else {
+    console.log('[API] FormData (stringify):', JSON.stringify(formData));
+  }
   const res = await api.post('/api/v1/messages/media', formData);
   return normalizeResponse(res);
 }

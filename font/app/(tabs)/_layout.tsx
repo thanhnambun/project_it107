@@ -8,6 +8,7 @@ export default function _layout() {
       screenOptions={{
         tabBarActiveTintColor: "black",
         tabBarInactiveTintColor: "gray",
+        headerShown: false,
       }}
     >
       {/* Danh sách các trang sử dụng tab */}
@@ -47,7 +48,6 @@ export default function _layout() {
           tabBarIcon: ({ color }) => {
             return (
               <FontAwesome name="heart-o" size={24} color={color} /> 
-              // <FontAwesome name="heart" size={24} color="black" />
             );
           },
         }}

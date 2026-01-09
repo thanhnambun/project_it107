@@ -17,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_BASE_URL } from '@/services/api';
 import {
   MessageMediaItem,
@@ -156,6 +157,7 @@ const InlineVideo: React.FC<InlineVideoProps> = ({ uri, thumbnailUrl, onOpenExte
 };
 
 export default function MessageScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{
     partnerId?: string;
@@ -405,14 +407,14 @@ export default function MessageScreen() {
         );
       }
 
-      return (
-        <InlineVideo
-          key={media.id}
-          uri={uri}
-          thumbnailUrl={media.thumbnailUrl ? buildMediaUrl(media.thumbnailUrl) : undefined}
-          onOpenExternal={() => openMedia(uri)}
-        />
-      );
+     return (
+  <InlineVideo
+    key={media.id}
+    uri={uri}
+    thumbnailUrl={media.thumbnailUrl ? buildMediaUrl(media.thumbnailUrl) : undefined}
+  />
+);
+
     },
     [openMedia]
   );
@@ -512,9 +514,9 @@ export default function MessageScreen() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={90}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top || 10 }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
           <Text style={styles.backText}>{'‹'}</Text>
         </TouchableOpacity>
@@ -638,7 +640,7 @@ export default function MessageScreen() {
           </View>
         </TouchableOpacity>
       ) : null}
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
   );
 }
 

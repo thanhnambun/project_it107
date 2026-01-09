@@ -7,12 +7,14 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const onSubmit = async () => {
     if (!username || !password) {
-      Alert.alert('Thiếu thông tin', 'Vui lòng nhập tên đăng nhập và mật khẩu');
+      setError('Vui lòng nhập tên đăng nhập và mật khẩu');
       return;
     }
+    setError('');
     setSubmitting(true);
     try {
       const res = await loginApi({ username, password });
@@ -26,11 +28,11 @@ export default function LoginScreen() {
         router.replace('/(tabs)/home');
       } else {
         console.error('Token không tìm thấy trong response:', res);
-        Alert.alert('Lỗi', `Không nhận được token. Response: ${JSON.stringify(res)}`);
+        setError('Không nhận được token từ server');
       }
     } catch (e: any) {
       console.error('Login error:', e);
-      Alert.alert('Đăng nhập thất bại', e?.message || 'Vui lòng thử lại');
+      setError(e?.message || 'Đăng nhập thất bại, vui lòng thử lại');
     } finally {
       setSubmitting(false);
     }
@@ -47,7 +49,10 @@ export default function LoginScreen() {
         placeholder="Username"
         placeholderTextColor="#999"
         value={username}
-        onChangeText={setUsername}
+        onChangeText={(text) => {
+          setUsername(text);
+          setError('');
+        }}
         autoCapitalize="none"
       />
 
@@ -58,8 +63,14 @@ export default function LoginScreen() {
         placeholderTextColor="#999"
         secureTextEntry
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(text) => {
+          setPassword(text);
+          setError(''); // Clear error when typing
+        }}
       />
+
+      {/* Hiển thị lỗi */}
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       {/* Nút đăng nhập */}
       <TouchableOpacity style={styles.loginButton} onPress={onSubmit} disabled={submitting}>
@@ -133,5 +144,10 @@ const styles = StyleSheet.create({
   signUp: {
     color: '#000',
     fontWeight: '600',
+  },
+  errorText: {
+    color: 'red',
+    marginBottom: 10,
+    textAlign: 'center',
   },
 });

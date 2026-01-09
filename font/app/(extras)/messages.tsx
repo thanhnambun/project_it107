@@ -8,7 +8,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const messagesData = [
   {
@@ -70,6 +70,7 @@ const messagesData = [
 ];
 
 export default function Messages() {
+  const insets = useSafeAreaInsets();
   const renderItem = ({ item }) => (
     <TouchableOpacity style={styles.chatItem}>
       <Image source={{ uri: item.avatar }} style={styles.avatar} />
@@ -90,7 +91,7 @@ export default function Messages() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top || 10 }]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity>
@@ -121,7 +122,7 @@ export default function Messages() {
           <Text style={styles.cameraButton}>📷 Camera</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

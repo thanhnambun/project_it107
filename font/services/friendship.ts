@@ -29,6 +29,12 @@ export async function searchUserByPhone(phoneNumber: string): Promise<ApiRespons
   return normalizeResponse<User>(res);
 }
 
+// Tìm kiếm người dùng theo email
+export async function searchUserByEmail(email: string): Promise<ApiResponse<User>> {
+  const res = await api.get(`/api/v1/users/search/email?email=${encodeURIComponent(email)}`);
+  return normalizeResponse<User>(res);
+}
+
 // Gửi lời mời kết bạn
 export async function sendFriendRequest(targetUserId: number): Promise<ApiResponse<Friendship>> {
   const res = await api.post(`/api/v1/friendships/send-request/${targetUserId}`);
@@ -84,6 +90,16 @@ export async function getFollowers(): Promise<ApiResponse<User[]>> {
 
 export async function getFollowing(): Promise<ApiResponse<User[]>> {
   const res = await api.get('/api/v1/friendships/following');
+  return normalizeResponse<User[]>(res);
+}
+
+export async function getFollowersByUserId(userId: number): Promise<ApiResponse<User[]>> {
+  const res = await api.get(`/api/v1/friendships/followers/${userId}`);
+  return normalizeResponse<User[]>(res);
+}
+
+export async function getFollowingByUserId(userId: number): Promise<ApiResponse<User[]>> {
+  const res = await api.get(`/api/v1/friendships/following/${userId}`);
   return normalizeResponse<User[]>(res);
 }
 

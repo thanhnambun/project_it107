@@ -25,6 +25,9 @@ public class FriendshipServiceImpl implements FriendshipService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.example.project.service.NotificationService notificationService;
+
     @Override
     public List<Friendship> getAllFreFriendships() {
         return friendshipRepository.findAll();
@@ -85,7 +88,17 @@ public class FriendshipServiceImpl implements FriendshipService {
         }
 
         friendship.setStatus(Friendship.FriendshipStatus.ACCEPTED);
-        return friendshipRepository.save(friendship);
+        Friendship saved = friendshipRepository.save(friendship);
+
+        // Thông báo cho người gửi lời mời rằng lời mời kết bạn đã được chấp nhận
+        notificationService.createNotification(
+                friendship.getRequester().getId(),
+                currentUserId,
+                com.example.project.model.entity.Notification.NotificationType.FRIEND_ACCEPTED,
+                friendship.getAddressee().getFullName() + " đã chấp nhận lời mời kết bạn của bạn.",
+                friendship.getId());
+
+        return saved;
     }
 
     @Override
@@ -144,7 +157,18 @@ public class FriendshipServiceImpl implements FriendshipService {
                 .status(Friendship.FriendshipStatus.PENDING)
                 .build();
 
-        return friendshipRepository.save(friendship);
+        Friendship saved = friendshipRepository.save(friendship);
+
+        // Thông báo cho người nhận về lời mời kết bạn mới
+        notificationService.createNotification(
+                addressee.getId(),
+                currentUserId,
+                com.example.project.model.entity.Notification.NotificationType.FRIEND_REQUEST,
+                requester.getFullName() + " đã gửi cho bạn lời mời kết bạn.",
+                saved.getId() // Dùng ID của friendship làm reference
+        );
+
+        return saved;
     }
 
     @Override
@@ -165,7 +189,8 @@ public class FriendshipServiceImpl implements FriendshipService {
     @Override
     public void cancelFriendRequest(int friendshipId, int currentUserId) {
         Friendship friendship = friendshipRepository.findById(friendshipId)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy lời mời kết bạn với id: " + friendshipId));
+                .orElseThrow(
+                        () -> new NoSuchElementException("Không tìm thấy lời mời kết bạn với id: " + friendshipId));
 
         if (friendship.getRequester().getId() != currentUserId) {
             throw new IllegalStateException("Bạn không có quyền hủy lời mời này");
@@ -190,7 +215,7 @@ public class FriendshipServiceImpl implements FriendshipService {
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng: " + targetUserId));
 
         java.util.Optional<Friendship> existing = friendshipRepository.findBetweenUsers(currentUser, targetUser);
-        
+
         if (existing.isPresent()) {
             Friendship friendship = existing.get();
             // Nếu đã bị chặn rồi thì không làm gì
@@ -237,15 +262,15 @@ public class FriendshipServiceImpl implements FriendshipService {
 
     @Override
     public java.util.List<User> getFollowers(int userId) {
-        User addressee = userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng: " + userId));
-        java.util.List<Friendship> friendships = friendshipRepository.findAcceptedByAddressee(addressee);
+        java.util.List<Friendship> friendships = friendshipRepository.findFriendsByUser(user);
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         java.util.List<User> followers = new java.util.ArrayList<>();
         for (Friendship f : friendships) {
-            User requester = f.getRequester();
-            if (requester != null && seen.add(requester.getId())) {
-                followers.add(requester);
+            User other = f.getRequester().getId() == userId ? f.getAddressee() : f.getRequester();
+            if (other != null && seen.add(other.getId())) {
+                followers.add(other);
             }
         }
         return followers;
@@ -253,15 +278,15 @@ public class FriendshipServiceImpl implements FriendshipService {
 
     @Override
     public java.util.List<User> getFollowing(int userId) {
-        User requester = userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng: " + userId));
-        java.util.List<Friendship> friendships = friendshipRepository.findAcceptedByRequester(requester);
+        java.util.List<Friendship> friendships = friendshipRepository.findFriendsByUser(user);
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         java.util.List<User> following = new java.util.ArrayList<>();
         for (Friendship f : friendships) {
-            User addressee = f.getAddressee();
-            if (addressee != null && seen.add(addressee.getId())) {
-                following.add(addressee);
+            User other = f.getRequester().getId() == userId ? f.getAddressee() : f.getRequester();
+            if (other != null && seen.add(other.getId())) {
+                following.add(other);
             }
         }
         return following;

@@ -110,7 +110,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public User searchByPhoneNumber(String phoneNumber) {
         return userRepository.findByPhoneNumber(phoneNumber)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng với số điện thoại: " + phoneNumber));
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Không tìm thấy người dùng với số điện thoại: " + phoneNumber));
+    }
+
+    @Override
+    public User searchByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng với email: " + email));
     }
 
     @Override

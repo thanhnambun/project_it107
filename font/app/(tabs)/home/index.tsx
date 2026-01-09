@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getConversations } from '@/services/message';
 
 const stories = [
@@ -156,9 +157,7 @@ export default function HomeScreen() {
             >
               <Feather name="message-circle" size={24} style={styles.icon} />
             </TouchableOpacity>
-            <Feather name="send" size={24} />
           </View>
-          <Feather name="bookmark" size={24} />
         </View>
 
         {/* Likes */}
@@ -191,12 +190,11 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.logo}>Instagram</Text>
         <View style={styles.headerIcons}>
-          <Feather name="heart" size={24} style={styles.headerIcon} />
           <TouchableOpacity 
             onPress={() => router.push("/home/messages")}
             style={styles.messageIconContainer}
@@ -213,16 +211,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* Stories */}
-      <View style={styles.storiesContainer}>
-        <FlatList
-          horizontal
-          data={stories}
-          renderItem={renderStory}
-          keyExtractor={(item) => item.id}
-          showsHorizontalScrollIndicator={false}
-        />
-      </View>
+      {/* Posts */}
 
       {/* Posts */}
       {loading ? (
@@ -244,7 +233,7 @@ export default function HomeScreen() {
           )}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -255,7 +244,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 15,
-    paddingTop: 50,
+    paddingTop: 10,
     paddingBottom: 10,
     borderBottomWidth: 0.3,
     borderBottomColor: '#ddd',

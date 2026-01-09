@@ -14,10 +14,11 @@ const TOKEN_KEY = 'auth.token';
 
 export async function login(payload: LoginRequest) {
   const res = await api.post('/api/v1/users/login', payload) as any;
-  // Backend trả về "response" thay vì "data"
-  const token = res?.response?.token || res?.data?.token;
+  const token = res?.response?.token || res?.data?.token || res?.token || res?.data?.data?.token;
   if (token) {
     await AsyncStorage.setItem(TOKEN_KEY, token);
+  } else {
+    console.warn('Login successful but no token found in response:', res);
   }
   return res;
 }
